@@ -276,41 +276,69 @@ class PopulationSimulator:
 
 
 def main():
-    # No beauty genes at all at start
-    #   Prediction: Beauty liking gene should fluctuate around initial value
-    #   Results: Correct
-    #simulator = PopulationSimulator(initial_beauty_gene_freq=0.0)
-    # No preference genes at all at start
-    #   Prediction: Beauty gene should plummet to 0
-    #   Results: Correct
-    #simulator = PopulationSimulator(initial_preference_gene_freq=0.0)
-    # Beauty has no effect on mating, but has slightly less survival rate (i.e. it's not a beauty in the eyes of females)
-    #   Prediction: Beauty gene should plummet to 0
-    #   Results: Correct
-    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=1.0)
-    # Beauty has huge positive effect on mating, but no effect on survival rate
-    #   Prediction: Beauty gene should rise to 1.0
-    #   Results: Correct
-    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, beautiful_pair_mate_rate_over_base=2.0)
-    # Beauty has huge positive effect on mating, but has slightly worse survival rate
-    #   Prediction: Beauty gene should rise to 1.0
-    #   Results: Correct
-    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=2.0)
-    # Beauty has negative effect on mating (ugliness), but has slightly better survival rate
-    #   Prediction: Should be the opposite effect to the "beauty" experiment
-    #   Results: Correct
-    simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.87, beautiful_pair_mate_rate_over_base=0.5)
-    ## ???
-    ##   Prediction: ???
-    ##   Results: ???
-    #simulator = PopulationSimulator(initial_population=1000, initial_beauty_gene_freq=0.7, initial_preference_gene_freq=0.4,
-    #              max_population=4000, max_age=6, breeding_age_min=2, breeding_age_max=5, offspring_per_mating=(1, 3),
-    #              base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, base_female_mate_probability=0.7, beautiful_pair_mate_rate_over_base=2.0,
-    #              pref_gene_sex_linked=False, beauty_gene_sex_linked=False, survival_factor_at_max_age=0.7)
+    generations_to_run = 200
+    experiments = [
+        (
+            """
+            No beauty genes at all at start
+            Prediction: Beauty liking gene should fluctuate around initial value
+            """,
+            lambda: PopulationSimulator(initial_beauty_gene_freq=0.0),
+        ),
+        (
+            """
+            No preference genes at all at start
+            Prediction: Beauty gene should plummet to 0
+            """,
+            lambda: PopulationSimulator(initial_preference_gene_freq=0.0),
+        ),
+        (
+            """
+            Beauty has no effect on mating, but has slightly less survival rate (i.e. it's not a beauty in the eyes of females)
+            Prediction: Beauty gene should plummet to 0
+            Results: Correct
+            """,
+            lambda: PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=1.0),
+        ),
+        (
+            """
+            Beauty has huge positive effect on mating, but no effect on survival rate
+            Prediction: Beauty gene should rise to 1.0
+            Results: Correct
+            """,
+            lambda: PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, beautiful_pair_mate_rate_over_base=2.0),
+        ),
+        (
+            """
+            Beauty has huge positive effect on mating, but has slightly worse survival rate
+            Prediction: Beauty gene should rise to 1.0
+            Results: Correct
+            """,
+            lambda: PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=2.0),
+        ),
+        (
+            """
+            Beauty has negative effect on mating (ugliness), but has slightly better survival rate
+            Prediction: Should be the opposite effect to the "beauty" experiment
+            Results: Correct
+            """,
+            lambda: PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.87, beautiful_pair_mate_rate_over_base=0.5),
+        ),
+    ]
+
+    print("Available experiments:")
+    for i, (exp_desc, _) in enumerate(experiments):
+        print(i + 1)
+        print(exp_desc)
+        print()
+    print("Please, input the number for corresponding experiment (f.e. 2):")
+    i = int(input())
+    simulator = experiments[i - 1][1]()
+
+
 
     print("Starting Population Simulation")
 
-    generations_to_run = 200
     for i in range(generations_to_run):
         simulator.run_generation()
         if len(simulator.males) == 0 or len(simulator.females) == 0:
