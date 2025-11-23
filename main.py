@@ -26,7 +26,7 @@ class Individual:
 class PopulationSimulator:
     def __init__(self, initial_population=1000, initial_beauty_gene_freq=0.7, initial_preference_gene_freq=0.4,
                  max_population=4000, max_age=6, breeding_age_min=2, breeding_age_max=5, offspring_per_mating=(1, 3),
-                 base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, base_pair_mate_rate=0.5, beautiful_pair_mate_rate=0.8,
+                 base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.80, base_female_mate_probability=0.7, beautiful_pair_mate_rate_over_base=2.0,
                  pref_gene_sex_linked=False, beauty_gene_sex_linked=False, survival_factor_at_max_age=0.7):
         self.males = []
         self.females = []
@@ -42,8 +42,8 @@ class PopulationSimulator:
         self.offspring_per_mating = offspring_per_mating
         self.base_survival_rate_per_year = base_survival_rate_per_year
         self.beautiful_male_survival_rate_per_year = beautiful_male_survival_rate_per_year
-        self.base_pair_mate_rate = base_pair_mate_rate
-        self.beautiful_pair_mate_rate = beautiful_pair_mate_rate
+        self.base_female_mate_probability = base_female_mate_probability
+        self.beautiful_pair_mate_rate_over_base = beautiful_pair_mate_rate_over_base
         self.beauty_gene_sex_linked = beauty_gene_sex_linked
         self.pref_gene_sex_linked = pref_gene_sex_linked
         self.survival_factor_at_max_age = survival_factor_at_max_age
@@ -64,8 +64,8 @@ class PopulationSimulator:
     def _calculate_mating_probability(self, male: Individual, female: Individual):
         """Calculate mating probability based on genes"""
         if male.has_beauty_gene and female.has_preference_gene:
-            return self.beautiful_pair_mate_rate
-        return self.base_survival_rate_per_year
+            return self.beautiful_pair_mate_rate_over_base
+        return 1.0
 
     def _mate(self, male: Individual, female: Individual):
         """Create offspring from parents"""
@@ -130,8 +130,9 @@ class PopulationSimulator:
         for female in breeding_females:
             if not breeding_males:  # No males left to mate with
                 break
+            if random.random() > self.base_female_mate_probability:
+                continue
 
-            # TODO v
             # Calculate mating probabilities with all available males
             mating_probs = []
             for male in breeding_males:
@@ -141,7 +142,6 @@ class PopulationSimulator:
             # Select male based on probabilities
             selected_male = random.choices(breeding_males, weights=mating_probs)[0]
             breeding_males.remove(selected_male)  # Remove to prevent double mating
-            # TODO ^
 
             # Create offspring
             offspring = self._mate(selected_male, female)
@@ -276,7 +276,37 @@ class PopulationSimulator:
 
 
 def main():
-    simulator = PopulationSimulator()
+    # No beauty genes at all at start
+    #   Prediction: Beauty liking gene should fluctuate around initial value
+    #   Results: Correct
+    #simulator = PopulationSimulator(initial_beauty_gene_freq=0.0)
+    # No preference genes at all at start
+    #   Prediction: Beauty gene should plummet to 0
+    #   Results: Correct
+    #simulator = PopulationSimulator(initial_preference_gene_freq=0.0)
+    # Beauty has no effect on mating, but has slightly less survival rate (i.e. it's not a beauty in the eyes of females)
+    #   Prediction: Beauty gene should plummet to 0
+    #   Results: Correct
+    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=1.0)
+    # Beauty has huge positive effect on mating, but no effect on survival rate
+    #   Prediction: Beauty gene should rise to 1.0
+    #   Results: Correct
+    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, beautiful_pair_mate_rate_over_base=2.0)
+    # Beauty has huge positive effect on mating, but has slightly worse survival rate
+    #   Prediction: Beauty gene should rise to 1.0
+    #   Results: Correct
+    #simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.83, beautiful_pair_mate_rate_over_base=2.0)
+    # Beauty has negative effect on mating (ugliness), but has slightly better survival rate
+    #   Prediction: Should be the opposite effect to the "beauty" experiment
+    #   Results: Correct
+    simulator = PopulationSimulator(base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.87, beautiful_pair_mate_rate_over_base=0.5)
+    ## ???
+    ##   Prediction: ???
+    ##   Results: ???
+    #simulator = PopulationSimulator(initial_population=1000, initial_beauty_gene_freq=0.7, initial_preference_gene_freq=0.4,
+    #              max_population=4000, max_age=6, breeding_age_min=2, breeding_age_max=5, offspring_per_mating=(1, 3),
+    #              base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.85, base_female_mate_probability=0.7, beautiful_pair_mate_rate_over_base=2.0,
+    #              pref_gene_sex_linked=False, beauty_gene_sex_linked=False, survival_factor_at_max_age=0.7)
 
     print("Starting Population Simulation")
 
