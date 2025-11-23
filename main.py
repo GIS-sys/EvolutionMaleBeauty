@@ -24,10 +24,10 @@ class Individual:
 
 
 class PopulationSimulator:
-    def __init__(self, initial_population=1000, initial_beauty_gene_freq=0.7, initial_preference_gene_freq=0.4,
+    def __init__(self, initial_population=1000, initial_beauty_gene_freq=0.6, initial_preference_gene_freq=0.4,
                  max_population=4000, max_age=6, breeding_age_min=2, breeding_age_max=5, offspring_per_mating=(1, 3),
                  base_survival_rate_per_year=0.85, beautiful_male_survival_rate_per_year=0.80, base_female_mate_probability=0.7, beautiful_pair_mate_rate_over_base=2.0,
-                 pref_gene_sex_linked=False, beauty_gene_sex_linked=False, survival_factor_at_max_age=0.7):
+                 pref_gene_sex_linked=False, beauty_gene_sex_linked=False, survival_factor_at_max_age=0.7, overpopulation_mate_factor=1/24000):
         self.males = []
         self.females = []
         self.generation = 0
@@ -47,6 +47,7 @@ class PopulationSimulator:
         self.beauty_gene_sex_linked = beauty_gene_sex_linked
         self.pref_gene_sex_linked = pref_gene_sex_linked
         self.survival_factor_at_max_age = survival_factor_at_max_age
+        self.overpopulation_mate_factor = overpopulation_mate_factor
 
     def _initialize_population(self, size: int, beauty_freq: float, preference_freq: float):
         """Initialize the population with random individuals"""
@@ -118,6 +119,10 @@ class PopulationSimulator:
         self.males = self._age_population_specific(self.males)
         self.females = self._age_population_specific(self.females)
 
+    def calculate_female_mate_readiness_probability(self):
+        overpopulation_factor = self.overpopulation_mate_factor * (len(self.males) + len(self.females))
+        return self.base_female_mate_probability * (1 - overpopulation_factor)
+
     def _reproduce(self):
         """Perform mating and create new offspring"""
         new_offspring = []
@@ -130,7 +135,7 @@ class PopulationSimulator:
         for female in breeding_females:
             if not breeding_males:  # No males left to mate with
                 break
-            if random.random() > self.base_female_mate_probability:
+            if random.random() > self.calculate_female_mate_readiness_probability():
                 continue
 
             # Calculate mating probabilities with all available males
